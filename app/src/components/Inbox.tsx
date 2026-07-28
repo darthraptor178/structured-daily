@@ -20,7 +20,7 @@ export default function Inbox({ onEdit, onSchedule }: Props) {
     const title = text.trim()
     if (!title) return
     await db.tasks.add({
-      id: uid(), userId: 'me', title, icon: '📝', color: '#6C5CE7',
+      id: uid(), userId: 'me', title, icon: '📝', color: '#606C38',
       date: null, startMin: null, durationMin: 30, notes: '', subtasks: [], done: false, createdAt: Date.now(),
     })
     setText('')

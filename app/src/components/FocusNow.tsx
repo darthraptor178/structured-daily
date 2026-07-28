@@ -7,8 +7,8 @@ import { todayISO, fmtTime, MAX_DURATION } from '../types'
 const PRESETS = [10, 15, 25, 45, 60]
 const THEMES = [
   { id: 'dusk', label: 'Dusk', color: '#c4865f' },
-  { id: 'night', label: 'Night', color: '#7089d8' },
-  { id: 'mist', label: 'Mist', color: '#6cae9e' },
+  { id: 'night', label: 'Moss', color: '#606C38' },
+  { id: 'mist', label: 'Sage', color: '#6E8A59' },
 ] as const
 type Theme = (typeof THEMES)[number]['id']
 
@@ -60,7 +60,7 @@ function Ring({ progress, color, children }: { progress: number; color: string; 
         <defs>
           <linearGradient id="focus-grad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor={color} />
-            <stop offset="100%" stopColor="#a06ee1" />
+            <stop offset="100%" stopColor="#C66B3D" />
           </linearGradient>
         </defs>
         <circle className="track" cx="150" cy="150" r={R} />
@@ -197,7 +197,7 @@ export default function FocusNow({ onClose }: { onClose: () => void }) {
     setTimerDone(false)
   }
 
-  const color = task ? task.color : '#6c5ce7'
+  const color = task ? task.color : '#606C38'
 
   return (
     <div className={`focus-screen focus-${theme} ${ambient ? 'ambient' : ''}`} style={{ '--fc': color } as CSSProperties}>

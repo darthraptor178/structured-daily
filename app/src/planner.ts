@@ -14,16 +14,16 @@ export interface PlannedTask {
 }
 
 const LOOKS = [
-  { match: /ppt|presentation|slide|deck/i, icon: '📊', color: '#A06EE1' },
-  { match: /paper|read|review|study|research/i, icon: '📚', color: '#4CC9F0' },
-  { match: /gym|workout|run|exercise/i, icon: '🏋️', color: '#FF7F78' },
-  { match: /call|meeting|interview|sync/i, icon: '💬', color: '#4ECDC4' },
-  { match: /cook|lunch|dinner|breakfast|eat/i, icon: '🍳', color: '#FFB347' },
-  { match: /code|build|develop|project/i, icon: '💻', color: '#6C5CE7' },
+  { match: /ppt|presentation|slide|deck/i, icon: '📊', color: '#7A627B' },
+  { match: /paper|read|review|study|research/i, icon: '📚', color: '#5E8A83' },
+  { match: /gym|workout|run|exercise/i, icon: '🏋️', color: '#C66B3D' },
+  { match: /call|meeting|interview|sync/i, icon: '💬', color: '#8A6B52' },
+  { match: /cook|lunch|dinner|breakfast|eat/i, icon: '🍳', color: '#C08E3A' },
+  { match: /code|build|develop|project/i, icon: '💻', color: '#606C38' },
 ]
 
 function lookFor(title: string) {
-  return LOOKS.find((look) => look.match.test(title)) ?? { icon: '📝', color: '#6C5CE7' }
+  return LOOKS.find((look) => look.match.test(title)) ?? { icon: '📝', color: '#606C38' }
 }
 
 function parseDuration(text: string) {

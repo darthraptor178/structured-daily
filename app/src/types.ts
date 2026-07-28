@@ -46,18 +46,18 @@ export interface ChatMessage {
 export const MAX_DURATION = 240
 
 export const TASK_COLORS = [
-  { name: 'indigo', hex: '#6C5CE7' },
-  { name: 'violet', hex: '#A06EE1' },
-  { name: 'rose', hex: '#FF6BAD' },
-  { name: 'coral', hex: '#FF7F78' },
-  { name: 'amber', hex: '#FFB347' },
-  { name: 'sun', hex: '#FFD93D' },
-  { name: 'lime', hex: '#A8E063' },
-  { name: 'mint', hex: '#70E1B1' },
-  { name: 'teal', hex: '#4ECDC4' },
-  { name: 'sky', hex: '#4CC9F0' },
-  { name: 'blue', hex: '#4361EE' },
-  { name: 'slate', hex: '#778CA3' },
+  { name: 'moss', hex: '#606C38' },
+  { name: 'sage', hex: '#8B9D83' },
+  { name: 'fern', hex: '#6E8A59' },
+  { name: 'clay', hex: '#C66B3D' },
+  { name: 'terracotta', hex: '#B56A4B' },
+  { name: 'ochre', hex: '#C08E3A' },
+  { name: 'honey', hex: '#D09B47' },
+  { name: 'bark', hex: '#8A6B52' },
+  { name: 'stone', hex: '#9B8D75' },
+  { name: 'lake', hex: '#5E8A83' },
+  { name: 'plum', hex: '#7A627B' },
+  { name: 'berry', hex: '#A25C61' },
 ]
 
 export const QUICK_ICONS = [

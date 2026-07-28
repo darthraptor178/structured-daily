@@ -22,7 +22,7 @@ type Tab = 'day' | 'inbox' | 'friend' | 'chat' | 'settings'
 
 function newTask(date: string | null, startMin: number | null): Task {
   return {
-    id: uid(), userId: 'me', title: '', icon: '📝', color: '#6C5CE7',
+    id: uid(), userId: 'me', title: '', icon: '📝', color: '#606C38',
     date, startMin, durationMin: 45, notes: '', subtasks: [], done: false, createdAt: Date.now(),
   }
 }
@@ -112,6 +112,7 @@ export default function App() {
       className={`rail-btn ${tab === item.key ? 'active' : ''}`}
       onClick={() => setTab(item.key)}
       aria-label={item.label}
+      aria-current={tab === item.key ? 'page' : undefined}
     >
       <span className={`msym ${tab === item.key ? 'fill' : ''}`}>{item.icon}</span>
       <span className="label">{item.label}</span>
