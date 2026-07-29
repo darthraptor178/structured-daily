@@ -64,8 +64,18 @@ Edit `app/src/config.ts` → change `FRIEND_NAME = 'Friend'` to her name → pus
    `telegram_bot_token` containing that token.
 3. Run `supabase/migrations/20260716_enable_telegram_task_reminders.sql` in the
    SQL Editor to enable the one-minute delivery job.
-4. Send `/start` to the bot. In the app's Settings, enter your numeric Telegram
-   chat ID. Tasks can then opt into a reminder from their editor.
+4. Deploy the `/start` webhook function (replace the project ref):
+
+   ```bash
+   supabase functions deploy telegram-start --project-ref your_project_ref --no-verify-jwt
+   ```
+
+5. Open `https://YOUR_PROJECT_REF.supabase.co/functions/v1/telegram-start`
+   once to register the Telegram webhook. The function securely reads the
+   existing `telegram_bot_token` Vault secret.
+6. Send `/start` to the bot. It will reply with your numeric Telegram chat ID;
+   enter that ID in the app's Settings. Tasks can then opt into a reminder from
+   their editor.
 
 ## 8. AI day planning (optional free model)
 
