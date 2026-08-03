@@ -201,6 +201,7 @@ export default function Timeline({ tasks, date, readonly, onEdit, onToggle, onMo
               {height >= 52 && (
                 <div className="tb-meta" style={{ marginLeft: readonly ? 0 : 27 }}>
                   <span>{fmtRange(t.startMin!, t.durationMin)}</span>
+                  {t.room && <span>Room {t.room}</span>}
                   {t.subtasks.length > 0 && (
                     <span>☑ {t.subtasks.filter((s) => s.done).length}/{t.subtasks.length}</span>
                   )}

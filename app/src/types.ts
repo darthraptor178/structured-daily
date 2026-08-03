@@ -15,6 +15,8 @@ export interface Task {
   title: string
   icon: string
   color: string
+  /** Optional room/location shown in the timeline metadata. */
+  room?: string
   /** ISO date "2026-07-05", or null when the task sits in the inbox */
   date: string | null
   /** minutes from midnight, or null for all-day tasks */

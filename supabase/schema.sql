@@ -8,6 +8,7 @@ create table public.tasks (
   title text not null default '',
   icon text not null default '📝',
   color text not null default '#6C5CE7',
+  room text,
   date text,                -- ISO "2026-07-05", null = inbox
   start_min int,            -- minutes from midnight, null = all-day
   duration_min int not null default 30,

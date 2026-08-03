@@ -22,6 +22,7 @@ type TaskRow = {
   title: string
   icon: string
   color: string
+  room?: string | null
   date: string | null
   start_min: number | null
   duration_min: number
@@ -43,6 +44,7 @@ const toLocalTask = (r: TaskRow): Task => ({
   title: r.title,
   icon: r.icon,
   color: r.color,
+  room: r.room ?? undefined,
   date: r.date,
   startMin: r.start_min,
   durationMin: r.duration_min,
@@ -63,6 +65,7 @@ const toRowTask = (t: Task): TaskRow => ({
   title: t.title,
   icon: t.icon,
   color: t.color,
+  room: t.room ?? null,
   date: t.date,
   start_min: t.startMin,
   duration_min: t.durationMin,

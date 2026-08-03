@@ -17,6 +17,7 @@ import { startSync, presenceStore } from './sync'
 import { materializeRecurringForDate } from './recurrence'
 import { DatePicker } from './components/pickers'
 import PlanDay from './components/PlanDay'
+import { ensureClassSchedule } from './classSchedule'
 
 type Tab = 'day' | 'inbox' | 'friend' | 'chat' | 'settings'
 
@@ -64,7 +65,11 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (session?.user) startSync(session.user.id).catch((e) => console.error('[sync] start failed:', e))
+    if (session?.user) {
+      startSync(session.user.id)
+        .then(() => ensureClassSchedule())
+        .catch((e) => console.error('[sync] start failed:', e))
+    }
   }, [session?.user?.id])
 
   const friendName = getNames(session?.user?.email).friend
