@@ -32,6 +32,9 @@ unread counts, and “Seen at” timestamps.
    yourself and just send it to her). ✅ Auto Confirm.
 4. Also: **Authentication → Sign In / Up** → disable **Allow new users to sign up**
    (so it stays a 2-person app).
+5. Link only these two accounts for the friend timeline by running the
+   `account_shares` insert in [`MCP-SETUP.md`](MCP-SETUP.md). Existing projects
+   with exactly two users are linked automatically by the security migration.
 
 ## 4. Connect the deployed site to Supabase (~2 min)
 
@@ -95,6 +98,13 @@ Git, and migration files. The function authenticates the caller and retrieves
 only that user's encrypted Vault key. It uses `gemini-3.1-flash-lite`, which has
 a free API tier with usage limits. Requests on the free tier may be used by Google
 to improve its products, so only enable it if that data handling is acceptable.
+
+## Optional: ChatGPT/Codex schedule integration
+
+To add tasks remotely from ChatGPT or Codex (including supported phone clients),
+follow [`MCP-SETUP.md`](MCP-SETUP.md). It reuses the same Supabase login, adds an
+OAuth consent screen, deploys a minimal planner MCP Edge Function, and replaces
+global signed-in task visibility with explicit two-account sharing.
 
 ## Done
 
