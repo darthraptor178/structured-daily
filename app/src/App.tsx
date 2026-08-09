@@ -18,6 +18,7 @@ import { materializeRecurringForDate } from './recurrence'
 import { DatePicker } from './components/pickers'
 import PlanDay from './components/PlanDay'
 import { ensureClassSchedule } from './classSchedule'
+import OAuthConsent from './components/OAuthConsent'
 
 type Tab = 'day' | 'inbox' | 'friend' | 'chat' | 'settings'
 
@@ -45,6 +46,7 @@ function dateHeading(iso: string): { line1: string; line2: string } {
 }
 
 export default function App() {
+  const authorizationId = new URLSearchParams(window.location.search).get('authorization_id')
   const [tab, setTab] = useState<Tab>('day')
   const [date, setDate] = useState(todayISO)
   const [editing, setEditing] = useState<{ task: Task; isNew: boolean } | null>(null)
@@ -65,12 +67,12 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (session?.user) {
+    if (session?.user && !authorizationId) {
       startSync(session.user.id)
         .then(() => ensureClassSchedule())
         .catch((e) => console.error('[sync] start failed:', e))
     }
-  }, [session?.user?.id])
+  }, [session?.user?.id, authorizationId])
 
   const friendName = getNames(session?.user?.email).friend
 
@@ -134,6 +136,9 @@ export default function App() {
   }
   if (cloudEnabled && !session) {
     return <Login />
+  }
+  if (cloudEnabled && session && authorizationId) {
+    return <OAuthConsent authorizationId={authorizationId} />
   }
 
   return (
