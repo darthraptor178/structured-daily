@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Task } from '../types'
 import { fmtRange, shiftISO, uid } from '../types'
 import { db } from '../db'
 import { cloudEnabled, supabase } from '../supabase'
 import { normalizeAIPlan, planDayLocally, type PlannedTask } from '../planner'
+import { useVoiceInput } from '../useVoiceInput'
+import { appendTranscript, formatVoiceDuration } from '../voiceAudio'
 
 interface Props {
   date: string
@@ -23,6 +25,22 @@ export default function PlanDay({ date, defaultStart, existingTasks, onClose }: 
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
   const selectedCount = useMemo(() => plan.filter((task) => task.selected).length, [plan])
+  const acceptTranscript = useCallback((transcript: string) => {
+    setInput((current) => appendTranscript(current, transcript).value)
+  }, [])
+  const voice = useVoiceInput(acceptTranscript)
+  const voiceBusy = voice.status === 'listening' || voice.status === 'transcribing'
+  const displayedInput = voice.previewTranscript ? appendTranscript(input, voice.previewTranscript).value : input
+
+  const toggleVoice = useCallback(() => {
+    if (voice.status === 'listening') void voice.stop()
+    else void voice.start()
+  }, [voice.start, voice.status, voice.stop])
+
+  const setExample = useCallback(() => {
+    voice.dismissFeedback()
+    setInput(EXAMPLE)
+  }, [voice.dismissFeedback])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
@@ -31,7 +49,7 @@ export default function PlanDay({ date, defaultStart, existingTasks, onClose }: 
   }, [onClose])
 
   const makePlan = async () => {
-    if (!input.trim()) return
+    if (!input.trim() || voiceBusy) return
     const deleteMatch = /^\s*(?:delete|remove|clear)\s+(?:all\s+)?(?:my\s+)?tasks?(?:\s+for\s+(today|tomorrow))?\s*[.!]?\s*$/i.exec(input)
     if (deleteMatch) {
       const targetDate = deleteMatch[1]?.toLowerCase() === 'tomorrow' ? shiftISO(date, 1) : date
@@ -122,21 +140,51 @@ export default function PlanDay({ date, defaultStart, existingTasks, onClose }: 
 
         <div className="planner-prompt">
           <textarea
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
+            value={displayedInput}
+            onChange={(event) => { voice.dismissFeedback(); setInput(event.target.value) }}
             placeholder="Describe the day in any order…"
             autoFocus
             maxLength={3000}
             aria-label="Describe your day"
+            aria-describedby="planner-voice-status"
+            disabled={voiceBusy}
           />
           <div className="planner-prompt-foot">
-            <button className="planner-example" onClick={() => setInput(EXAMPLE)}>Try an example</button>
-            <span>{input.length}/3000</span>
-            <button className="planner-generate" disabled={!input.trim() || loading} onClick={makePlan}>
+            <button
+              className={`planner-voice-btn ${voice.status === 'listening' ? 'listening' : ''}`}
+              onClick={toggleVoice}
+              disabled={voice.status === 'transcribing'}
+              aria-label={voice.status === 'listening' ? 'Stop voice input' : 'Start voice input'}
+              aria-pressed={voice.status === 'listening'}
+            >
+              {voice.status === 'listening' ? (
+                <span className="voice-bars" aria-hidden><i /><i /><i /></span>
+              ) : (
+                <span className={`msym ${voice.status === 'transcribing' ? 'planner-spin' : 'fill'}`} aria-hidden>
+                  {voice.status === 'transcribing' ? 'progress_activity' : 'mic'}
+                </span>
+              )}
+              <span>{voice.status === 'listening' ? 'Stop' : voice.status === 'transcribing' ? 'Transcribing' : 'Speak'}</span>
+            </button>
+            <button className="planner-example" onClick={setExample} disabled={voiceBusy}>Try an example</button>
+            <span className="planner-count">{displayedInput.length}/3000</span>
+            <button className="planner-generate" disabled={!input.trim() || loading || voiceBusy} onClick={makePlan}>
               <span className={`msym ${loading ? 'planner-spin' : 'fill'}`}>{loading ? 'progress_activity' : 'auto_awesome'}</span>
               {loading ? 'Planning…' : plan.length ? 'Plan again' : 'Make a plan'}
             </button>
           </div>
+        </div>
+
+        <div
+          id="planner-voice-status"
+          className={`planner-voice-status ${voice.status}`}
+          role={voice.status === 'error' ? 'alert' : 'status'}
+          aria-live={voice.status === 'error' ? 'assertive' : 'polite'}
+        >
+          {voice.status === 'listening' && <><span className="voice-live-dot" aria-hidden />Listening · {formatVoiceDuration(voice.elapsedSeconds)} · Tap Stop when you&apos;re done.</>}
+          {voice.status === 'transcribing' && <><span className="msym planner-spin" aria-hidden>progress_activity</span>Turning your recording into text…</>}
+          {voice.status === 'success' && <><span className="msym fill" aria-hidden>check_circle</span>Transcript added. Review it before making your plan.</>}
+          {voice.status === 'error' && <><span className="msym" aria-hidden>error</span><span>{voice.error}</span><button onClick={() => void voice.start()}>Try again</button></>}
         </div>
 
         {notice && <div className="planner-notice"><span className="msym">info</span>{notice}</div>}
