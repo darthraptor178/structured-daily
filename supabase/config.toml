@@ -1,0 +1,4 @@
+[functions.structured-mcp]
+# The function performs its own Supabase access-token verification so it can
+# return the OAuth discovery challenge required by remote MCP clients.
+verify_jwt = false
