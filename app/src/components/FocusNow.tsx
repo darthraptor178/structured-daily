@@ -6,9 +6,9 @@ import { todayISO, fmtTime, MAX_DURATION } from '../types'
 
 const PRESETS = [10, 15, 25, 45, 60]
 const THEMES = [
-  { id: 'dusk', label: 'Dusk', color: '#c4865f' },
-  { id: 'night', label: 'Moss', color: '#606C38' },
-  { id: 'mist', label: 'Sage', color: '#6E8A59' },
+  { id: 'dusk', label: 'Dusk', color: '#C66B3D', bg: '#17201C', surface: '#202B25', ink: '#E8DCC7', muted: '#B7C9BA', horizon: '#606C38' },
+  { id: 'night', label: 'Moss', color: '#9BAF83', bg: '#151A17', surface: '#263228', ink: '#E8DCC7', muted: '#B7C9BA', horizon: '#606C38' },
+  { id: 'mist', label: 'Sage', color: '#6E8A59', bg: '#182220', surface: '#26332D', ink: '#E8DCC7', muted: '#B7C9BA', horizon: '#9BAF83' },
 ] as const
 type Theme = (typeof THEMES)[number]['id']
 
@@ -49,7 +49,7 @@ function chime() {
   }
 }
 
-function Ring({ progress, color, children }: { progress: number; color: string; children: ReactNode }) {
+function Ring({ progress, color, secondaryColor, children }: { progress: number; color: string; secondaryColor: string; children: ReactNode }) {
   const R = 140
   const C = 2 * Math.PI * R
   const p = Math.min(1, Math.max(0, progress))
@@ -60,7 +60,7 @@ function Ring({ progress, color, children }: { progress: number; color: string; 
         <defs>
           <linearGradient id="focus-grad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor={color} />
-            <stop offset="100%" stopColor="#C66B3D" />
+            <stop offset="100%" stopColor={secondaryColor} />
           </linearGradient>
         </defs>
         <circle className="track" cx="150" cy="150" r={R} />
@@ -197,10 +197,18 @@ export default function FocusNow({ onClose }: { onClose: () => void }) {
     setTimerDone(false)
   }
 
-  const color = task ? task.color : '#606C38'
+  const selectedTheme = THEMES.find((item) => item.id === theme) ?? THEMES[0]
+  const themeStyle = {
+    '--focus-theme-bg': selectedTheme.bg,
+    '--focus-theme-surface': selectedTheme.surface,
+    '--focus-theme-ink': selectedTheme.ink,
+    '--focus-theme-muted': selectedTheme.muted,
+    '--focus-theme-accent': selectedTheme.color,
+    '--focus-theme-horizon': selectedTheme.horizon,
+  } as CSSProperties
 
   return (
-    <div className={`focus-screen focus-${theme} ${ambient ? 'ambient' : ''}`} style={{ '--fc': color } as CSSProperties}>
+    <div className={`focus-screen focus-${theme} ${ambient ? 'ambient' : ''}`} style={themeStyle}>
       <div className="focus-bg" aria-hidden>
         <div className="focus-grain" />
         <div className="focus-orbital" />
@@ -214,12 +222,13 @@ export default function FocusNow({ onClose }: { onClose: () => void }) {
         <div className="focus-top-actions">
           <div className="focus-themes" aria-label="Focus theme">
             {THEMES.map((item) => (
-              <button key={item.id} className={theme === item.id ? 'on' : ''} onClick={() => setTheme(item.id)} aria-label={`${item.label} theme`} title={item.label}>
+              <button key={item.id} className={theme === item.id ? 'on' : ''} onClick={() => setTheme(item.id)} aria-label={`${item.label} theme`} aria-pressed={theme === item.id} title={item.label}>
                 <span style={{ background: item.color }} />
               </button>
             ))}
+            <span className="focus-theme-label" aria-live="polite">{selectedTheme.label}</span>
           </div>
-          <button className={`focus-ambient-toggle ${ambient ? 'on' : ''}`} onClick={() => setAmbient((value) => !value)}>
+          <button className={`focus-ambient-toggle ${ambient ? 'on' : ''}`} onClick={() => setAmbient((value) => !value)} aria-pressed={ambient} aria-label={ambient ? 'Return to dashboard view' : 'Enter ambient mode'} title={ambient ? 'Return to dashboard view' : 'Enter ambient mode'}>
             <span className="msym">{ambient ? 'dashboard' : 'filter_center_focus'}</span>{ambient ? 'Dashboard' : 'Ambient'}
           </button>
           <button className="iconbtn focus-close" onClick={onClose} aria-label="Exit focus"><span className="msym">close</span></button>
@@ -257,7 +266,7 @@ export default function FocusNow({ onClose }: { onClose: () => void }) {
               <span>{task.title || 'Untitled task'}</span>
             </div>
 
-            <Ring progress={celebrated ? 1 : taskFrac} color={task.color}>
+            <Ring progress={celebrated ? 1 : taskFrac} color={selectedTheme.color} secondaryColor={selectedTheme.horizon}>
               {celebrated ? (
                 <>
                   <span className="msym focus-bigcheck">check_circle</span>
@@ -301,11 +310,11 @@ export default function FocusNow({ onClose }: { onClose: () => void }) {
         ) : (
           <>
             <div className="focus-label">
-              <span className="msym" style={{ fontSize: 20, color: 'var(--accent-text)' }}>self_improvement</span>
+              <span className="msym" style={{ fontSize: 20, color: 'var(--focus-theme-accent)' }}>self_improvement</span>
               <span>Focus session</span>
             </div>
 
-            <Ring progress={timerDone ? 1 : sessionFrac} color={color}>
+            <Ring progress={timerDone ? 1 : sessionFrac} color={selectedTheme.color} secondaryColor={selectedTheme.horizon}>
               {timerDone ? (
                 <>
                   <span className="msym focus-bigcheck">check_circle</span>
